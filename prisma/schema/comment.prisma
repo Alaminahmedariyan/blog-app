@@ -1,0 +1,27 @@
+model Comment {
+  id        String        @id @default(uuid())
+  content   String        @db.Text
+  postId    String
+  post      Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  // Relation to the User who wrote the comment
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  // Links a reply to its parent comment
+  parentId  String?
+  parent    Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  status    CommentStatus @default(PENDING)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  replies   Comment[]     @relation("CommentReplies")
+
+  @@index([postId])
+  @@index([authorId])
+  @@map("comments")
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
